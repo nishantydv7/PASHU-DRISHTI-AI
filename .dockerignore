@@ -1,0 +1,7 @@
+.git
+.venv
+.runtime
+__pycache__
+*.pyc
+models/*.onnx
+models/yolov8n.pt

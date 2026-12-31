@@ -42,3 +42,7 @@ Choose **Upload Image** and run identification, or choose **Live Camera** and cl
 
 ## Lumpy Skin Symptoms Screening
 Separate EfficientNet-B0 checkpoint: `models/lsd_screening_b0.pth`. Full-image screening, separate from breed identification; not a diagnosis or virus test. Dataset: Paul and Biswas (2026), Mendeley Data DOI 10.17632/ggpwpscjvm.1 (CC BY 4.0), 692 healthy and 476 LSD-labeled field photographs. Provisional image-level test on 176 photos: 98.86% accuracy; 98.82% macro F1, 2 false negatives among 72 LSD photos. Animal-level independence not established. Low model confidence is flagged for review; thresholds and softmax scores are not clinically validated. Consult a veterinarian for confirmation.
+
+## Low-memory deployment
+
+The Docker build exports the same trained PyTorch weights to ONNX and serves the existing UI via `app_onnx.py`. The local PyTorch app remains available. The ONNX version implements the same two-stage detector, crop, classifier, Grad-CAM attribution and separate LSD screening endpoint. The build downloads YOLO weights from Ultralytics; no raw images are included. See Ultralytics' applicable license terms before redistributing or deploying. This remains a research prototype, not veterinary diagnosis.
