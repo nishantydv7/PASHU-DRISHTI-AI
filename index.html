@@ -168,7 +168,7 @@ nav{position:relative;height:74px;gap:13px}
 button.feature-card{text-align:left;color:var(--ink);width:100%;font:inherit;height:auto;justify-content:flex-start;cursor:pointer}
 button.feature-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button.feature-card[aria-expanded=true]{border-color:var(--accent);background:var(--tint)}
-.feature-chevron{margin-left:auto;flex:none;color:var(--muted);font-size:20px;transition:transform .18s}
+.xai-badge{font-size:10px;padding:4px 7px;background:var(--tint);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));white-space:nowrap}.feature-chevron{margin-left:auto;flex:none;color:var(--muted);font-size:20px;transition:transform .18s}
 button.feature-card[aria-expanded=true] .feature-chevron{transform:rotate(90deg)}
 .feature-details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:-6px 0 17px;padding:14px 17px;box-shadow:0 6px 19px color-mix(in srgb,var(--line) 35%,transparent);animation:pop-in .16s ease-out}
 .feature-details-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:7px}
@@ -255,7 +255,7 @@ button:not(:disabled):active{transform:scale(.98)}
 <div class="block"><small>Predicted breed</small><div id="breed">—</div>
 <div class="metrics"><div><small>Confidence</small><b id="confidence">—</b></div><div><small>Detection score</small><b id="score">—</b></div></div><p id="notice" hidden></p></div>
 <div class="block"><h3>Class probabilities</h3><div id="bars"></div></div>
-<div class="block"><div class="row"><svg><use href="#scan"/></svg><h3>Grad-CAM attention</h3></div><div id="cam"><small id="help">Heatmap appears after identification</small><img id="heat" alt="Grad-CAM over the detected cow" hidden></div></div>
+<div class="block"><div class="row"><svg><use href="#scan"/></svg><h3>Grad-CAM attention</h3><span class="pill xai-badge end">Explainable AI</span></div><div id="cam"><small id="help">Heatmap appears after identification</small><img id="heat" alt="Grad-CAM over the detected cow" hidden></div></div>
 </aside>
 </div>
 <section id="lsd-section" aria-label="Lumpy Skin Disease Detection">
