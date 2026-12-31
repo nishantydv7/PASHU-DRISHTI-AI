@@ -168,7 +168,7 @@ nav{position:relative;height:74px;gap:13px}
 button.feature-card{text-align:left;color:var(--ink);width:100%;font:inherit;height:auto;justify-content:flex-start;cursor:pointer}
 button.feature-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 button.feature-card[aria-expanded=true]{border-color:var(--accent);background:var(--tint)}
-.xai-badge{font-size:10px;padding:4px 7px;background:var(--tint);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));white-space:nowrap}.feature-chevron{margin-left:auto;flex:none;color:var(--muted);font-size:20px;transition:transform .18s}
+.future-screenings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.future-screening{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:13px 16px}.future-screening h3{font-size:15px;margin:0;color:var(--ink)}.future-screening .disease-badge{font-size:11px;white-space:nowrap}@media(max-width:650px){.future-screenings{grid-template-columns:1fr}.future-screening{padding:12px}}.eval-note{margin-top:11px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:12px;line-height:1.45;color:var(--ink)}.eval-note b{color:var(--brand);font-size:14px}.eval-note span{color:var(--muted)}.lsd-eval{margin-top:12px}.xai-badge{font-size:10px;padding:4px 7px;background:var(--tint);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));white-space:nowrap}.feature-chevron{margin-left:auto;flex:none;color:var(--muted);font-size:20px;transition:transform .18s}
 button.feature-card[aria-expanded=true] .feature-chevron{transform:rotate(90deg)}
 .feature-details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:-6px 0 17px;padding:14px 17px;box-shadow:0 6px 19px color-mix(in srgb,var(--line) 35%,transparent);animation:pop-in .16s ease-out}
 .feature-details-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:7px}
@@ -232,8 +232,8 @@ button:not(:disabled):active{transform:scale(.98)}
 <button type="button" id="feature-disease" class="feature-card" aria-expanded="false" aria-controls="info-disease"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6q0 6-8 9-8-3-8-9V7zM12 8v8m-4-4h8"/></svg></div><div><h3>Disease Detection</h3><small>Available &amp; planned screenings</small></div><span class="feature-chevron" aria-hidden="true">›</span></button>
 <button type="button" id="feature-explain" class="feature-card" aria-expanded="false" aria-controls="info-explain"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3 22 9 12 15 2 9zM2 13l10 6 10-6M2 17l10 5 10-5"/></svg></div><div><h3>Explainable AI</h3><small>See the model’s focus with Grad-CAM</small></div><span class="feature-chevron" aria-hidden="true">›</span></button>
 </div>
-<div id="info-breed" class="feature-details" role="region" aria-labelledby="info-breed-title" hidden><div class="feature-details-head"><h3 id="info-breed-title">Cattle breed identification</h3><button class="feature-close" type="button" data-close-feature="breed">Close</button></div><p class="muted">YOLOv8 locates the cow; EfficientNet-B0 estimates the breed from the detected region. The model supports these 10 breeds:</p><div class="feature-breeds"><span>Ayrshire</span><span>Brown Swiss</span><span>Holstein Friesian</span><span>Jersey</span><span>Red Dane</span><span>Bargur</span><span>Gir</span><span>Hallikar</span><span>Ongole</span><span>Tharparkar</span></div><p class="muted">A higher score is model confidence, not proof of breed. Other detected objects are shown separately.</p></div>
-<div id="info-disease" class="feature-details" role="region" aria-labelledby="info-disease-title" hidden><div class="feature-details-head"><h3 id="info-disease-title">Disease Detection</h3><button class="feature-close" type="button" data-close-feature="disease">Close</button></div><div class="disease-list" aria-label="Screening availability"><div><strong>Lumpy Skin Disease (LSD)</strong><span class="disease-badge available">Currently available</span></div><div><strong>Ringworm</strong><span class="disease-badge">Planned</span></div><div><strong>Infectious bovine keratoconjunctivitis (Pinkeye)</strong><span class="disease-badge">Planned</span></div><div><strong>Foot-and-mouth disease (FMD)</strong><span class="disease-badge">Planned</span></div></div><p class="muted">Planned screenings are not yet trained or available. They would require separate labelled datasets and independent veterinary validation.</p><p class="muted">A separate EfficientNet-B0 model screens clear photos for visible skin signs. Red indicates possible LSD signs, yellow means uncertain, and green means no visible signs predicted. Clear skin-lesion close-ups work better than distant views.</p><p class="muted">Visual screening only. A negative result does not rule out LSD; a veterinarian must confirm disease.</p></div>
+<div id="info-breed" class="feature-details" role="region" aria-labelledby="info-breed-title" hidden><div class="feature-details-head"><h3 id="info-breed-title">Cattle breed identification</h3><button class="feature-close" type="button" data-close-feature="breed">Close</button></div><p class="muted">YOLOv8 locates the cow; EfficientNet-B0 estimates the breed from the detected region. The model supports these 10 breeds:</p><div class="feature-breeds"><span>Ayrshire</span><span>Brown Swiss</span><span>Holstein Friesian</span><span>Jersey</span><span>Red Dane</span><span>Bargur</span><span>Gir</span><span>Hallikar</span><span>Ongole</span><span>Tharparkar</span></div><p class="muted">Provisional image-level evaluation: 96.76% breed accuracy and 95.83% macro F1 on 958 detected crops. Animal-level independence is not established. YOLO object-detection accuracy was not independently measured for this project. Confidence on an individual image is not test accuracy.</p></div>
+<div id="info-disease" class="feature-details" role="region" aria-labelledby="info-disease-title" hidden><div class="feature-details-head"><h3 id="info-disease-title">Disease Detection</h3><button class="feature-close" type="button" data-close-feature="disease">Close</button></div><div class="disease-list" aria-label="Screening availability"><div><strong>Lumpy Skin Disease (LSD)</strong><span class="disease-badge available">Currently available</span></div><div><strong>Ringworm</strong><span class="disease-badge">Planned</span></div><div><strong>Infectious bovine keratoconjunctivitis (Pinkeye)</strong><span class="disease-badge">Planned</span></div><div><strong>Foot-and-mouth disease (FMD)</strong><span class="disease-badge">Planned</span></div></div><p class="muted">Planned screenings are not yet trained or available. They would require separate labelled datasets and independent veterinary validation.</p><p class="muted">A separate EfficientNet-B0 model screens clear photos for visible skin signs. Red indicates possible LSD signs, yellow means uncertain, and green means no visible signs predicted. Clear skin-lesion close-ups work better than distant views.</p><p class="muted">Provisional image-level evaluation: 98.86% accuracy and 98.82% macro F1 on 176 photos; 70 of 72 LSD cases detected. Animal-level independence is not established. External cases and phone-camera images have produced misses or uncertain results. Visual screening only; a veterinarian must confirm disease.</p></div>
 <div id="info-explain" class="feature-details" role="region" aria-labelledby="info-explain-title" hidden><div class="feature-details-head"><h3 id="info-explain-title">Explainable AI · Grad-CAM</h3><button class="feature-close" type="button" data-close-feature="explain">Close</button></div><p class="muted">Grad-CAM highlights image regions that contributed to the predicted breed. Warmer colors indicate stronger influence on the classifier. The heatmap helps inspect the prediction, but is not independent evidence of disease.</p></div>
 <div class="grid">
 <section aria-label="Detection workspace">
@@ -253,18 +253,22 @@ button:not(:disabled):active{transform:scale(.98)}
 <aside aria-label="Analysis">
 <div class="row block"><svg viewBox="0 0 24 24"><path d="M4 20v-6m6 6V4m6 16V9m5 11V6"/></svg><h2>Analysis</h2><span id="tag" class="pill end">Awaiting input</span></div>
 <div class="block"><small>Predicted breed</small><div id="breed">—</div>
-<div class="metrics"><div><small>Confidence</small><b id="confidence">—</b></div><div><small>Detection score</small><b id="score">—</b></div></div><p id="notice" hidden></p></div>
+<div class="metrics"><div><small>Breed confidence</small><b id="confidence">—</b></div><div><small>YOLO detection score</small><b id="score">—</b></div></div><div class="eval-note"><b>96.76%</b> breed dataset test accuracy · 958 detected crops<br><span>Provisional image-level result; not live-camera accuracy.</span></div><p id="notice" hidden></p></div>
 <div class="block"><h3>Class probabilities</h3><div id="bars"></div></div>
 <div class="block"><div class="row"><svg><use href="#scan"/></svg><h3>Grad-CAM attention</h3><span class="pill xai-badge end">Explainable AI</span></div><div id="cam"><small id="help">Heatmap appears after identification</small><img id="heat" alt="Grad-CAM over the detected cow" hidden></div></div>
 </aside>
 </div>
 <section id="lsd-section" aria-label="Lumpy Skin Disease Detection">
 <div class="screen-head"><div class="screen-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 6-7-6V7z"/><path d="M12 8v7m-3.5-3.5h7"/></svg></div><div><span class="eyebrow">Cattle health · Visual screening</span><h2>Lumpy Skin Disease Detection</h2></div><span class="pill screen-badge end">Research prototype</span></div>
-<div class="screen-grid"><div><p class="muted">Upload a clear photo of cattle skin, or tap the live preview / press Freeze & Explain. For visible lesions, use a focused close-up.</p>
+<div class="screen-grid"><div><p class="muted">Run identification on an uploaded cow photo or tap the live preview / press Freeze & Explain to screen the same image. For visible lesions, use a focused skin close-up here.</p>
 <div class="row screen-actions"><input id="lsd-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Cattle skin photograph" hidden><button id="lsd-choose"><svg><use href="#photo"/></svg>Choose image</button><button id="lsd-go" class="primary" disabled>Screen symptoms</button></div><p id="lsd-filename" class="muted file-name">No image selected · JPG, PNG or WebP · Up to 10 MB</p><img id="lsd-preview" hidden alt="Selected cattle skin photograph"></div>
 <div id="lsd-card" class="screen-output" data-outcome="neutral"><small>Screening result</small><div id="lsd-result" role="status"><h3>Awaiting image</h3><p class="muted">Possible visible signs will appear here.</p></div></div></div>
-<p class="screen-caution"><span aria-hidden="true">ⓘ</span> Not a diagnosis or virus test. No visible signs do not rule out LSD. Consult a veterinarian for confirmation.</p>
+<div class="eval-note lsd-eval"><b>98.86%</b> LSD dataset test accuracy · 176 photos <span>· 70/72 positive cases detected. External and phone-camera tests have missed visible signs; not clinical or live-camera accuracy.</span></div><p class="screen-caution"><span aria-hidden="true">ⓘ</span> Not a diagnosis or virus test. No visible signs do not rule out LSD. Consult a veterinarian for confirmation.</p>
 </section>
+<div class="future-screenings" aria-label="Additional cattle health screenings">
+<div class="future-screening"><h3>Ringworm Detection</h3><span class="disease-badge">Currently unavailable</span></div>
+<div class="future-screening"><h3>Pinkeye Detection</h3><span class="disease-badge">Currently unavailable</span></div>
+</div>
 <footer>Cow detection takes priority; when no cow is detected, other supported objects appear in red. Scores and heatmaps are model estimates, not proof of breed or disease.</footer>
 </main>
 <script>
@@ -466,6 +470,7 @@ file.onchange=()=>{
   const image=file.files[0];
   if(!image||live)return;
   reset(false);
+  lsdFile.value='';selectLsdImage(null);
   if(image.size>10485760)return status('Image must be 10 MB or smaller.');
   const id=generation;
   display(image);
@@ -474,7 +479,7 @@ file.onchange=()=>{
   preview.decode().then(()=>{
     if(id!==generation)return;
     $('go').disabled=false;
-    $('go').onclick=()=>identify(image,id);
+    $('go').onclick=()=>identifyUpload(image,id);
   }).catch(()=>{
     if(id===generation){reset(false);status('Please choose a valid JPG, PNG or WebP.')}
   });
@@ -504,6 +509,24 @@ async function identify(blob,id){
     return result;
   }catch(error){if(id===generation)status(error.message)}
   finally{if(id===generation)$('go').disabled=false}
+}
+async function identifyUpload(image,id){
+  if(id!==generation||live)return;
+  lsdFile.value='';selectLsdImage(image,'Uploaded cattle image · not saved');
+  lsdGo.disabled=true;
+  const result=await identify(image,id);
+  if(id!==generation||live)return;
+  $('go').disabled=true;
+  try{
+    if(result?.breed){await screenSymptoms();}
+    else if(result){
+      setLsdResult('neutral','No cow detected',result.objects?.length?'Other objects detected. LSD screening skipped.':'For a known cattle skin close-up, press Screen symptoms.');
+      lsdGo.disabled=!!result.objects?.length;
+    }else{
+      setLsdResult('neutral','Identification unavailable','If this image shows cattle skin, you may screen it separately.');
+      lsdGo.disabled=false;
+    }
+  }finally{if(id===generation)$('go').disabled=false}
 }
 function fail(message){
   reset(true);
