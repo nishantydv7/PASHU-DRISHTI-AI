@@ -439,7 +439,7 @@ function reset(camera){
   $('live').ariaPressed=String(live);
   $('icon').setAttribute('href',live?'#camera':'#photo');
   $('title').textContent=live?'Camera is off':'Upload a cattle image';
-  $('hint').textContent=live?'Allow camera access to begin live detection.':'JPG, PNG or WebP · Up to 10 MB';
+  $('hint').textContent=live?'Allow camera access for live detection. Tap the preview to freeze and explain.':'JPG, PNG or WebP · Up to 10 MB';
   $('choose').innerHTML=live?'<svg><use href="#camera"/></svg>Start Camera':'<svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Choose Image';
   $('choose').disabled=false;
   $('change').hidden=$('freeze').hidden=$('stop').hidden=true;
@@ -537,6 +537,20 @@ function capture(){
   canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
   return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Frame unavailable')),'image/jpeg',.9));
 }
+async function sample(id){
+  const time=performance.now(), width=video.videoWidth,height=video.videoHeight;
+  try{
+    const frame=await capture();
+    if(id!==generation)return;
+    const result=await predict(frame,id,true);
+    if(id!==generation)return;
+    if(width===video.videoWidth&&height===video.videoHeight){
+      render(result);
+      status(result.status==='uncertain'?'Low confidence · Review breed':result.breed?'Live detection':result.objects?.length?'Other objects detected · Waiting for a cow':'No cow detected','Live');
+    }
+    timer=setTimeout(()=>sample(id),Math.max(250,750-(performance.now()-time)));
+  }catch{if(id===generation)fail('Live analysis failed. Restart the camera or upload an image.')}
+}
 function resume(){
   frozen=false;frozenFrame=null;
   if(url)URL.revokeObjectURL(url);
@@ -548,8 +562,8 @@ function resume(){
   if(lsdSelected)selectLsdImage(null);
   showMedia('video');
   render();
-  status('Tap the preview or Freeze & Explain to analyse','Live');
-  ++generation;
+  status('Detecting… tap the preview to freeze and explain','Live');
+  sample(++generation);
 }
 async function freezeAndExplain(){
   if(!stream||$('freeze').disabled)return;
