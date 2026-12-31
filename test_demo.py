@@ -12,7 +12,7 @@ def request(path,data):
  return r.json()
 assert client.get('/health').json()['status']=='ready'
 html=client.get('/').text
-for id in ['demo-toggle','profile-toggle','screen-frame','object-overlays','live-pulse']:
+for id in ['demo-toggle','profile-toggle','lsd-card','freezeAndExplain','object-overlays','live-pulse']:
  assert id in html
 for f in ['pashu-wordmark.webp','demo-jersey.jpg','demo-gir-lsd.jpg']:
  assert client.get('/assets/'+f).status_code==200
