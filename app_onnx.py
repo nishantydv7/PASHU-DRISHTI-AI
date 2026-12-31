@@ -9,10 +9,13 @@ import onnxruntime as ort
 from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 
 ROOT=Path(__file__).parent
 CLASSES = ["Ayrshire", "Brown Swiss", "Holstein Friesian", "Jersey", "Red Dane", "Bargur", "Gir", "Hallikar", "Ongole", "Tharparkar"]
 THRESHOLD=0.60
+# Standard COCO class order used by YOLOv8n.
+COCO_LABELS=("person,bicycle,car,motorcycle,airplane,bus,train,truck,boat,traffic light,fire hydrant,stop sign,parking meter,bench,bird,cat,dog,horse,sheep,cow,elephant,bear,zebra,giraffe,backpack,umbrella,handbag,tie,suitcase,frisbee,skis,snowboard,sports ball,kite,baseball bat,baseball glove,skateboard,surfboard,tennis racket,bottle,wine glass,cup,fork,knife,spoon,bowl,banana,apple,sandwich,orange,broccoli,carrot,hot dog,pizza,donut,cake,chair,couch,potted plant,bed,dining table,toilet,tv,laptop,mouse,remote,keyboard,cell phone,microwave,oven,toaster,sink,refrigerator,book,clock,vase,scissors,teddy bear,hair drier,toothbrush").split(",")
 Image.MAX_IMAGE_PIXELS=20_000_000
 cv2.setNumThreads(1)
 lock=threading.Lock()
@@ -49,19 +52,32 @@ def detect(im):
     a=cv2.copyMakeBorder(a,top,round(dh/2+.1),left,round(dw/2+.1),cv2.BORDER_CONSTANT,value=(114,114,114))
     x=np.ascontiguousarray(a.transpose(2,0,1)[None],dtype=np.float32)/255.
     out=detector.run(None,{detector.get_inputs()[0].name:x})[0][0].T
-    cls=out[:,4:]; confidence=cls.max(axis=1)
-    mask=(cls.argmax(axis=1)==19)&(confidence>.25) # COCO cow class
-    b=out[mask,:4].copy(); scores=confidence[mask]
-    if not len(b): return np.empty((0,4)),np.empty(0)
-    b[:,:2]-=b[:,2:]/2
-    idx=cv2.dnn.NMSBoxes(b.tolist(),scores.tolist(),.25,.5)
-    idx=np.asarray(idx,dtype=int).reshape(-1)
-    b=b[idx]; scores=scores[idx]
-    b[:,2:]+=b[:,:2]
-    b[:,[0,2]]=(b[:,[0,2]]-left)/(nw/w)
-    b[:,[1,3]]=(b[:,[1,3]]-top)/(nh/h)
-    b[:,[0,2]]=np.clip(b[:,[0,2]],0,w); b[:,[1,3]]=np.clip(b[:,[1,3]],0,h)
-    return b,scores
+    cls=out[:,4:]; confidence=cls.max(axis=1); labels=cls.argmax(axis=1)
+    def class_boxes(class_id,threshold):
+        mask=(labels==class_id)&(confidence>threshold)
+        b=out[mask,:4].copy(); scores=confidence[mask]
+        if not len(b): return np.empty((0,4)),np.empty(0)
+        b[:,:2]-=b[:,2:]/2
+        idx=cv2.dnn.NMSBoxes(b.tolist(),scores.tolist(),threshold,.5)
+        idx=np.asarray(idx,dtype=int).reshape(-1)
+        b=b[idx]; scores=scores[idx]
+        b[:,2:]+=b[:,:2]
+        b[:,[0,2]]=(b[:,[0,2]]-left)/(nw/w)
+        b[:,[1,3]]=(b[:,[1,3]]-top)/(nh/h)
+        b[:,[0,2]]=np.clip(b[:,[0,2]],0,w); b[:,[1,3]]=np.clip(b[:,[1,3]],0,h)
+        return b,scores
+    cows,cow_scores=class_boxes(19,.25)
+    if len(cows): return cows,cow_scores,[]
+    objects=[]
+    for class_id in np.unique(labels[confidence>.50]):
+        if class_id==19: continue
+        boxes,scores=class_boxes(class_id,.50)
+        for (x1,y1,x2,y2),score in zip(boxes,scores):
+            if x2<=x1 or y2<=y1: continue
+            objects.append({"label":COCO_LABELS[int(class_id)],"confidence":round(float(score)*100,1),
+                            "box":[float(x1/w),float(y1/h),float(x2/w),float(y2/h)]})
+    objects.sort(key=lambda obj:obj["confidence"],reverse=True)
+    return cows,cow_scores,objects[:5]
 
 def encode(im):
     b = io.BytesIO()
@@ -79,9 +95,9 @@ def gradcam(crop,cam):
 
 def predict(im, live=False):
     with lock:
-        xyxy, scores = detect(im)
+        xyxy, scores, objects = detect(im)
         if len(xyxy) == 0:
-            return {"status":"no_cow","message":"No cow detected. Try a clearer cattle photograph.","image":None if live else encode(im)}
+            return {"status":"no_cow","message":"Other objects detected; waiting for a cow." if objects else "No cow detected. Try a clearer cattle photograph.","objects":objects,"image":None if live else encode(im)}
         idx = int(np.argmax((xyxy[:,2]-xyxy[:,0])*(xyxy[:,3]-xyxy[:,1])))
         x1,y1,x2,y2=map(int,xyxy[idx])
         x1,y1=max(0,x1),max(0,y1)
@@ -110,6 +126,7 @@ def predict(im, live=False):
           "message":"Low confidence. Breed needs manual review." if confidence<THRESHOLD else "Prediction for the largest detected cow."}
 
 app = FastAPI(title="Pashu Drishti (पशु दृष्टि)")
+app.mount("/assets", StaticFiles(directory=ROOT/"assets"), name="assets")
 @app.get("/", response_class=HTMLResponse)
 def index():
     return (ROOT/"index.html").read_text()

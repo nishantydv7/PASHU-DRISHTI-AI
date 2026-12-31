@@ -13,5 +13,6 @@ COPY requirements-deploy.txt .
 RUN pip install --no-cache-dir -r requirements-deploy.txt
 COPY --from=export /app/models/*.onnx models/
 COPY app_onnx.py index.html ./
+COPY assets ./assets
 ENV OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 CMD ["sh","-c","exec uvicorn app_onnx:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1 --limit-concurrency 4"]

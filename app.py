@@ -10,6 +10,7 @@ import torch
 from PIL import Image, ImageDraw, ImageOps, UnidentifiedImageError
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from torchvision import transforms
 from torchvision.models import efficientnet_b0
 from ultralytics import YOLO
@@ -70,7 +71,17 @@ def predict(im, live=False):
         result = detector.predict(im, conf=.25, classes=cow_ids, device="cpu", verbose=False)[0]
         boxes = result.boxes
         if boxes is None or len(boxes) == 0:
-            return {"status":"no_cow","message":"No cow detected. Try a clearer cattle photograph.","image":None if live else encode(im)}
+            other=detector.predict(im,conf=.50,iou=.5,device="cpu",verbose=False)[0].boxes
+            objects=[]
+            if other is not None:
+                for b,score,class_id in zip(other.xyxy.cpu().numpy(),other.conf.cpu().numpy(),other.cls.cpu().numpy()):
+                    if int(class_id) in cow_ids: continue
+                    x1,y1,x2,y2=map(float,b)
+                    if x2<=x1 or y2<=y1: continue
+                    objects.append({"label":detector.names[int(class_id)],"confidence":round(float(score)*100,1),
+                                    "box":[max(0,x1/im.width),max(0,y1/im.height),min(1,x2/im.width),min(1,y2/im.height)]})
+            objects.sort(key=lambda obj:obj["confidence"],reverse=True)
+            return {"status":"no_cow","message":"Other objects detected; waiting for a cow." if objects else "No cow detected. Try a clearer cattle photograph.","objects":objects[:5],"image":None if live else encode(im)}
         xyxy = boxes.xyxy.cpu().numpy()
         idx = int(np.argmax((xyxy[:,2]-xyxy[:,0])*(xyxy[:,3]-xyxy[:,1])))
         x1,y1,x2,y2=map(int,xyxy[idx])
@@ -99,6 +110,7 @@ def predict(im, live=False):
           "message":"Low confidence. Breed needs manual review." if confidence<THRESHOLD else "Prediction for the largest detected cow."}
 
 app = FastAPI(title="Pashu Drishti (पशु दृष्टि)")
+app.mount("/assets", StaticFiles(directory=ROOT/"assets"), name="assets")
 @app.get("/", response_class=HTMLResponse)
 def index():
     return (ROOT/"index.html").read_text()
