@@ -122,6 +122,17 @@ section,aside{border-radius:17px;box-shadow:0 4px 18px #422a220a}
 .screen-caution{background:var(--amber);color:var(--warn);border-radius:9px;padding:10px 12px;margin-top:14px;font-size:12px;display:flex;gap:7px;align-items:flex-start}
 @media(max-width:850px){.page-intro{margin:21px 0 14px;align-items:flex-start;flex-direction:column;gap:9px}.page-intro h1{font-size:23px}.intro-tags{justify-content:flex-start}.screen-grid{grid-template-columns:1fr;gap:12px}#lsd-section{padding:14px;margin-top:14px}.screen-badge{display:none}}
 @media(max-width:400px){.screen-actions>*{flex:1}.page-intro h1{font-size:22px}.screen-head{gap:9px}}
+
+/* A hand-drawn pastoral flourish: decorative SVG, no external media or scripts. */
+.page-intro{position:relative;overflow:hidden;isolation:isolate;min-height:148px;align-items:center;gap:18px;background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:21px 24px 20px;margin:27px 0 18px;box-shadow:0 4px 18px #422a2208}
+.intro-copy{flex:1;min-width:0;position:relative;z-index:1}
+.page-intro .intro-tags{justify-content:flex-start;margin-top:12px;gap:7px}
+.page-intro .intro-tags span{background:var(--soft);font-size:11.5px;border-color:var(--line);padding:4px 10px}
+.pastoral-art{width:clamp(280px,44%,510px);height:auto;max-height:150px;flex:none;color:var(--accent);opacity:.83;overflow:visible;pointer-events:none;stroke-linecap:round;stroke-linejoin:round}
+.pastoral-art .pastoral-sun{color:#bc8a45}.pastoral-art .pastoral-earth{color:var(--muted)}.pastoral-art .pastoral-tree{color:var(--brand)}.pastoral-art .pastoral-animal{color:var(--accent)}
+[data-theme=dark] .pastoral-art{opacity:.9}[data-theme=dark] .pastoral-art .pastoral-sun{color:#e6b66e}
+@media(max-width:850px){.page-intro{min-height:0;gap:5px;flex-direction:column;align-items:flex-start;padding:16px 15px 8px;margin:20px 0 14px}.pastoral-art{width:min(100%,430px);max-height:104px;align-self:flex-end;opacity:.78}.page-intro .intro-tags{margin-top:9px}}
+@media(max-width:400px){.page-intro{padding:14px 12px 7px}.pastoral-art{max-height:94px}.page-intro h1{font-size:23px}}
 </style>
 </head>
 <body>
@@ -136,7 +147,48 @@ section,aside{border-radius:17px;box-shadow:0 4px 18px #422a220a}
 <button id="theme" class="end"><svg viewBox="0 0 24 24"><path id="moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
 </nav></header>
 <main>
-<div class="page-intro"><div><span class="eyebrow">Pashu Drishti · Livestock vision</span><h1>Cattle breed detection</h1><p class="muted">Identify cattle breeds and screen visible skin symptoms with explainable AI.</p></div><div class="intro-tags"><span>10 breeds</span><span>Lumpy skin screening</span></div></div>
+<div class="page-intro">
+<div class="intro-copy"><span class="eyebrow">Pashu Drishti · Livestock vision</span><h1>Cattle breed detection</h1><p class="muted">Identify cattle breeds and screen visible skin symptoms with explainable AI.</p><div class="intro-tags"><span>10 breeds</span><span>Lumpy skin screening</span></div></div>
+<svg class="pastoral-art" viewBox="0 0 510 160" aria-hidden="true" focusable="false">
+ <defs>
+  <pattern id="folk-lines" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 8L8 0" stroke="currentColor" stroke-width=".55" opacity=".25"/></pattern>
+ </defs>
+ <g class="pastoral-earth" fill="none" stroke="currentColor" stroke-width="1.3">
+   <path d="M8 137Q82 130 157 138T312 136T502 138M18 146Q91 143 142 145M369 146q54-6 119-1" opacity=".55"/>
+   <path d="M25 136q-5-9-10-9m13 9q2-8 9-12m150 12q-5-6-9-6m11 6q2-7 7-10m272 11q-4-8-10-10m13 9q2-9 9-14"/>
+   <path d="M12 52q50-19 102-13M393 38q54-23 108-4" stroke-dasharray="2 7" opacity=".45"/>
+ </g>
+ <g class="pastoral-sun" stroke="currentColor" stroke-width="1.2" fill="none">
+   <circle cx="438" cy="36" r="18"/><circle cx="438" cy="36" r="13" stroke-dasharray="1 3"/>
+   <path d="M438 12v-6m0 60v-6m-24-24h-6m60 0h-6m-42-18-5-5m46 46-5-5m0-36 5-5m-46 46 5-5"/>
+   <path d="M54 22q7-8 14 0 7-8 14 0m16 9q6-6 12 0 6-6 12 0" opacity=".75"/>
+ </g>
+ <g class="pastoral-tree" stroke="currentColor" stroke-width="1.6" fill="none">
+  <path d="M226 136q8-25 6-57-18-13-27-36m31 40q9-24 30-37m-32 58q-3-31-25-47m28 26q2-42 13-60m-18 112q14-4 25-1m-41 2 13-5"/>
+  <path d="M196 50q-12-12-2-25 1-16 18-14 10-17 27-6 17-14 31 3 22-2 24 18 13 16-2 31-14 13-28 5-13 14-30 6-16 8-32-8-14 3-19-10Z" fill="url(#folk-lines)"/>
+  <path d="M202 37q9-11 18 0m-6-14q10-9 19 1m10-9q10-8 18 1m9 11q11-8 18 4m-34 18q9-9 18 0m-53 5q9-8 17 1m44 0q8-7 15-1" stroke-width="1.2"/>
+  <path d="M233 90q5 4 4 10m-4 9 2 14"/>
+ </g>
+ <!-- A small folk-art herd; illustration is decorative, not a statement of model classes. -->
+ <g class="pastoral-animal" stroke="currentColor" stroke-width="1.9" fill="none">
+  <!-- Cow with a pied marking and gentle horns. -->
+  <path d="M38 85q-6-10-12-10-5-1-8 5l-1 5-7 4q-5 4 1 8l12 2 8 16 3 16h7l3-17m-11-26q14-14 31-10 17 5 34 0 13-2 24 8 7 9 3 20l-6 25h-7l-2-15m-62-8 6 6v17h7l4-18h38l6-7m-39 6q1 8 8 8 7 0 8-8m48-27q16 9 8 30l-4 4"/>
+  <path d="M19 78q-5-8-12-7 1 9 10 12m10-7q5-9 13-8-2 8-10 12m-12 9 1 1m-6 6 7 1m35-16q-4 13 3 19 11 5 16-11l-5-10m21 1q-6 13 2 20l13 5 5-19" stroke-width="1.3"/>
+  <path d="M54 81q-4 13 3 19 10 6 16-12l-5-10m21 2q-7 13 2 20l13 5 5-19" fill="url(#folk-lines)" stroke="none"/>
+  <!-- Buffalo, round belly and long sweeping horns. -->
+  <path d="M302 88q-1-11 7-12 12-3 16 13l4 12q-8 9-17 4l-7 25h-7l-1-17m28-28q16-12 37-9 29 9 44 3 14 12 8 28l-5 22h-7l-2-17m-72-8 8 10v15h7l4-18q26 5 43-2m-43 3 2 16h7l3-15m44-31q13 12 8 29l-6 5"/>
+  <path d="M309 78q-23-6-28-22 1 22 23 28m10-4q22-10 22-27 9 21-17 34m-12 7 1 1m3 5 8 1m15-7q26 13 65-4" stroke-width="1.3"/>
+  <path d="M337 83q18-7 40 1 16 3 26-1l2 17q-30 15-65 4Z" fill="url(#folk-lines)" stroke="none"/>
+  <!-- Bull/ox with prominent hump and upright horns. -->
+  <path d="M414 92q10-8 17-10l4-10q5-10 15-9 13 4 16 19l17 1q14 4 12 23l-4 23h-7l-3-16m-61-14 1 14-3 16h-7l-2-20m16-9q8 8 17 8h34m-31 1-3 20h-7l-1-14m21-34q-2-9-10-11m53 14q11 8 5 22l-5 4"/>
+  <path d="M419 88q-13-4-16-11-4 6-1 13 4 5 11 5m3-6q-1-9-10-13m11 9q5-11 13-15m-9 22 1 1m-9 6 7 1" stroke-width="1.3"/>
+ </g>
+ <g class="pastoral-earth" fill="none" stroke="currentColor" stroke-width="1.1" opacity=".55">
+  <path d="M150 119q6-5 12 0m-8 4q5-3 11 0m105-7q4-7 8-7m-7 9 12-3m-12 12q5-5 10-5"/>
+  <path d="M26 151h455" stroke-dasharray="2 6"/>
+ </g>
+</svg>
+</div>
 <div class="grid">
 <section aria-label="Detection workspace">
 <div class="row toolbar"><div class="tabs"><button id="upload" aria-pressed="true"><svg><use href="#photo"/></svg>Upload Image</button><button id="live" aria-pressed="false"><svg><use href="#camera"/></svg>Live Camera</button></div><span id="state" class="pill end">Standby</span></div>
