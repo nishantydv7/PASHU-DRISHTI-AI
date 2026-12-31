@@ -131,6 +131,39 @@ def api_predict(file: UploadFile = File(...), live: bool = False):
         raise HTTPException(400,"Please upload a valid JPG, PNG or WebP image.")
     return predict(im, live)
 
+def regional_review(im, boxes, scores, scaled_size, full_score, score_patch):
+    """Review 10 overlapping regions on ambiguous cattle inputs."""
+    if not len(boxes):
+        return None
+    idx = int(np.argmax((boxes[:,2]-boxes[:,0])*(boxes[:,3]-boxes[:,1])))
+    if float(scores[idx]) < 0.50:
+        return None
+    sw, sh = scaled_size
+    box = tuple(int(float(v)*(im.width/sw if i%2==0 else im.height/sh)) for i,v in enumerate(boxes[idx]))
+    cow = im.crop(box)
+    w, h = cow.size
+    if w < 112 or h < 112:
+        return None
+    regions = [cow]
+    for x in (0, .2, .4):
+        for y in (0, .2, .4):
+            regions.append(cow.crop((int(w*x), int(h*y), int(w*(x+.6)), int(h*(y+.6)))))
+    values = [float(score_patch(region)) for region in regions]
+    avg = float(np.mean(values))
+    support = sum(v > .5 for v in values)
+    strong = sum(v >= .8 for v in values)
+    weighted = .25*full_score + .75*avg
+    # High-sensitivity visual screening flag: agreement across spatial regions
+    # with a weighted aggregate, or corroboration of an already positive-leaning image.
+    candidate = max(full_score,
+        weighted if support>=8 and weighted>=.8 else full_score,
+        avg if full_score>=.5 and strong>=8 and avg>=.8 else full_score)
+    return {"regions":len(values),"supporting_regions":support,"strong_regions":strong,
+            "average":round(avg*100,1),"full_image_score":round(full_score*100,1),
+            "weighted_score":round(weighted*100,1),"consensus":support>=8 and avg>=.8,
+            "promoted":candidate>=.8,"selected_score":candidate,
+            "purpose":"possible visual signs screening; not diagnostic"}
+
 @app.post("/screen-lsd")
 def api_screen_lsd(file: UploadFile = File(...)):
     raw = file.file.read(10*1024*1024+1)
@@ -145,12 +178,24 @@ def api_screen_lsd(file: UploadFile = File(...)):
         x = transform(im).unsqueeze(0)
     except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
         raise HTTPException(400, "Please upload a valid JPG, PNG or WebP image.")
+    review = None
     with lock, torch.inference_mode():
         probs = torch.softmax(lsd_model(x),dim=1)[0]
+        if float(probs.max()) < .80:
+            det = im.copy()
+            det.thumbnail((1280,1280))
+            found = detector.predict(det,conf=.25,classes=cow_ids,device="cpu",verbose=False)[0].boxes
+            if found is not None and len(found):
+                review = regional_review(im,found.xyxy.cpu().numpy(),found.conf.cpu().numpy(),det.size,float(probs[1]),
+                    lambda patch: torch.softmax(lsd_model(transform(patch).unsqueeze(0)),dim=1)[0,1])
+    if review and review['promoted']:
+        p = review['selected_score']
+        probs = torch.tensor([1-p,p],dtype=torch.float64)
     index = int(probs.argmax()); confidence = float(probs[index])
     uncertain = confidence < 0.80
     return {"status":"uncertain" if uncertain else "screened",
             "result":"Uncertain — manual review needed" if uncertain else LSD_LABELS[index],
             "confidence":round(confidence*100,1),
             "scores":[{"label":l,"score":round(float(v)*100,1)} for l,v in zip(LSD_LABELS,probs)],
+            "regional_review":review,
             "disclaimer":LSD_CAUTION}
