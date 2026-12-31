@@ -128,10 +128,30 @@ section,aside{border-radius:17px;box-shadow:0 4px 18px #422a220a}
 .screen-output h3{font-size:19px;line-height:1.3;margin:8px 0;color:var(--result-ink);overflow-wrap:anywhere}
 .screen-output p{margin:6px 0;line-height:1.45;font-size:13px}
 .screen-output .result-note{color:var(--ink);font-size:12px}
+.lsd-gauge{max-width:250px;margin:13px auto 4px;text-align:center}
+.lsd-gauge svg{width:100%;max-height:142px;display:block;overflow:visible}
+.lsd-gauge .gauge-track{fill:none;stroke:var(--line);stroke-width:14;stroke-linecap:round}
+.lsd-gauge .gauge-arc{fill:none;stroke-width:13;stroke-linecap:butt}
+.gauge-green{stroke:#8abb9e}.gauge-amber{stroke:#deb66a}.gauge-red{stroke:#d999a0}
+[data-theme=dark] .gauge-green{stroke:#71a786}[data-theme=dark] .gauge-amber{stroke:#c9954f}[data-theme=dark] .gauge-red{stroke:#bd757e}
+.lsd-gauge text{fill:var(--muted);font-size:10px;font-weight:600}
+#lsd-needle{transform-box:view-box;transform-origin:120px 112px;transform:rotate(0deg);transition:transform .55s cubic-bezier(.2,.85,.3,1)}
+.gauge-pointer,.gauge-hub{fill:var(--ink)}
+.gauge-legend{display:flex;justify-content:space-between;gap:4px;font-size:10px;color:var(--muted);margin:2px 0 7px}
+#lsd-gauge-score{display:block;font-size:22px;line-height:1.2;color:var(--result-ink);font-variant-numeric:tabular-nums}
+.lsd-gauge small{font-size:10px;letter-spacing:0;text-transform:none;line-height:1.35;color:var(--muted);margin-top:3px}
+@media(prefers-reduced-motion:reduce){#lsd-needle{transition:none}}
 #stage.tap-freeze{cursor:pointer}
 #stage.tap-freeze:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #freeze{min-width:145px}
-.screen-caution{background:var(--amber);color:var(--warn);border-radius:9px;padding:10px 12px;margin-top:14px;font-size:12px;display:flex;gap:7px;align-items:flex-start}
+.screen-disclaimer{margin-top:12px;color:var(--muted);font-size:12px}
+.screen-disclaimer summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;list-style:none;color:var(--muted);padding:4px 0}
+.screen-disclaimer summary::-webkit-details-marker{display:none}
+.screen-disclaimer summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.disclaimer-icon{width:17px;height:17px;border:1px solid var(--muted);border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:750}
+.disclaimer-more{font-size:15px;line-height:1;transition:transform .15s}
+.screen-disclaimer[open] .disclaimer-more{transform:rotate(90deg)}
+.screen-disclaimer p{margin:7px 0 0 24px;background:var(--soft);border-left:2px solid var(--warn);padding:8px 10px;border-radius:4px;line-height:1.5}
 @media(max-width:850px){.page-intro{margin:21px 0 14px;align-items:flex-start;flex-direction:column;gap:9px}.page-intro h1{font-size:23px}.intro-tags{justify-content:flex-start}.screen-grid{grid-template-columns:1fr;gap:12px}#lsd-section{padding:14px;margin-top:14px}.screen-badge{display:none}}
 @media(max-width:400px){.screen-actions>*{flex:1}.page-intro h1{font-size:22px}.screen-head{gap:9px}}
 
@@ -247,8 +267,16 @@ button:not(:disabled):active{transform:scale(.98)}
 <div class="screen-head"><div class="screen-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 6-7-6V7z"/><path d="M12 8v7m-3.5-3.5h7"/></svg></div><div><span class="eyebrow">Cattle health · Visual screening</span><h2>Lumpy Skin Disease Detection</h2></div><span class="pill screen-badge end">Research prototype</span></div>
 <div class="screen-grid"><div><p class="muted">Run identification on an uploaded cow photo or tap the live preview / press Freeze & Explain to screen the same image. For visible lesions, use a focused skin close-up here.</p>
 <div class="row screen-actions"><input id="lsd-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Cattle skin photograph" hidden><button id="lsd-choose"><svg><use href="#photo"/></svg>Choose image</button><button id="lsd-go" class="primary" disabled>Screen symptoms</button></div><p id="lsd-filename" class="muted file-name">No image selected · JPG, PNG or WebP · Up to 10 MB each</p><img id="lsd-preview" hidden alt="Selected cattle skin photograph"></div>
-<div id="lsd-card" class="screen-output" data-outcome="neutral"><small>Screening result</small><div id="lsd-result" role="status"><h3>Awaiting image</h3><p class="muted">Possible visible signs will appear here.</p></div></div></div>
-<p class="screen-caution"><span aria-hidden="true">ⓘ</span> Not a diagnosis or virus test. No visible signs do not rule out LSD. Consult a veterinarian for confirmation.</p>
+<div id="lsd-card" class="screen-output" data-outcome="neutral"><small>Screening result</small><div id="lsd-result" role="status"><h3>Awaiting image</h3><p class="muted">Possible visible signs will appear here.</p></div><div id="lsd-gauge" class="lsd-gauge" role="meter" aria-label="LSD signs model score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+<svg viewBox="0 0 240 134" aria-hidden="true">
+<path class="gauge-track" d="M32 112 A88 88 0 0 1 208 112" pathLength="100"/>
+<path class="gauge-arc gauge-green" d="M32 112 A88 88 0 0 1 208 112" pathLength="100" stroke-dasharray="20 80"/>
+<path class="gauge-arc gauge-amber" d="M32 112 A88 88 0 0 1 208 112" pathLength="100" stroke-dasharray="60 40" stroke-dashoffset="-20"/>
+<path class="gauge-arc gauge-red" d="M32 112 A88 88 0 0 1 208 112" pathLength="100" stroke-dasharray="20 80" stroke-dashoffset="-80"/>
+<g id="lsd-needle"><path d="M120 112 L44 112 L115 108 Z" class="gauge-pointer"/></g><circle cx="120" cy="112" r="6" class="gauge-hub"/>
+<text x="32" y="130" text-anchor="middle">0</text><text x="120" y="15" text-anchor="middle">50</text><text x="208" y="130" text-anchor="middle">100</text>
+</svg><div class="gauge-legend"><span>Low</span><span>Uncertain</span><span>Possible signs</span></div><b id="lsd-gauge-score">—</b><small>LSD-signs model score · not a clinical probability</small></div></div></div>
+<details class="screen-disclaimer"><summary><span class="disclaimer-icon" aria-hidden="true">i</span><span>Visual screening only · Not a diagnosis</span><span class="disclaimer-more" aria-hidden="true">›</span></summary><p>Not a diagnostic or virus test. No visible signs do not rule out LSD. Consult a veterinarian for confirmation.</p></details>
 </section>
 <div class="future-screenings" aria-label="Additional cattle health screenings">
 <div class="future-screening"><h3>Ringworm Detection</h3><span class="disease-badge">Coming soon</span></div>
@@ -657,6 +685,7 @@ const lsdFile=$('lsd-file'),lsdGo=$('lsd-go'),lsdResult=$('lsd-result'),lsdPrevi
 let lsdPreviewUrl, lsdSelected=null, lsdGeneration=0;lsdReady=true;
 function setLsdResult(outcome,title,detail='',note=''){
   $('lsd-card').dataset.outcome=outcome;
+  $('lsd-gauge').hidden=true;$('lsd-needle').style.transform='rotate(0deg)';
   const heading=document.createElement('h3');heading.textContent=title;
   lsdResult.replaceChildren(heading);
   if(detail){const p=document.createElement('p');p.className='muted';p.textContent=detail;lsdResult.append(p)}
@@ -666,7 +695,17 @@ function presentLsdResult(d){
   const outcome=d.status==='uncertain'?'uncertain':d.status==='screened'&&d.result==='Possible visible LSD signs'?'positive':d.status==='screened'&&d.result==='No visible LSD signs predicted'?'negative':'uncertain';
   const labels={positive:'Possible LSD signs detected',uncertain:'Uncertain — retake or review',negative:'No visible LSD signs detected'};
   const notes={positive:'Consult a veterinarian for confirmation.',uncertain:'Show a clear, closer view of the skin or consult a veterinarian.',negative:'This does not rule out LSD. Check a close-up of any visible lesions.'};
-  setLsdResult(outcome,labels[outcome],'Model score: '+d.confidence+'% (not a clinical probability).',notes[outcome]);
+  setLsdResult(outcome,labels[outcome],'',notes[outcome]);
+  const positiveScore=d.scores?.find(x=>x.label==='Possible visible LSD signs')?.score;
+  if(typeof positiveScore==='number'&&Number.isFinite(positiveScore)){
+    const score=Math.max(0,Math.min(100,positiveScore));
+    const gauge=$('lsd-gauge'),needle=$('lsd-needle');
+    gauge.hidden=false;gauge.setAttribute('aria-valuenow',String(score));gauge.setAttribute('aria-valuetext',score.toFixed(1)+'% LSD signs model score — '+labels[outcome]);
+    $('lsd-gauge-score').textContent=score.toFixed(1)+'%';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!gauge.hidden&&gauge.getAttribute('aria-valuenow')===String(score))needle.style.transform='rotate('+(score*1.8)+'deg)';}));
+  }else{
+    const p=document.createElement('p');p.className='muted';p.textContent='Model confidence: '+d.confidence+'% (not a clinical probability).';lsdResult.append(p);
+  }
 }
 $('lsd-choose').onclick=()=>lsdFile.click();
 function selectLsdImage(selected,label){
