@@ -165,6 +165,16 @@ nav{position:relative;height:74px;gap:13px}
 .feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin:0 0 17px}
 .feature-card{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0;transition:transform .17s ease,border-color .17s ease}
 .feature-card:hover{transform:translateY(-2px);border-color:var(--accent)}
+button.feature-card{text-align:left;color:var(--ink);width:100%;font:inherit;height:auto;justify-content:flex-start;cursor:pointer}
+button.feature-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button.feature-card[aria-expanded=true]{border-color:var(--accent);background:var(--tint)}
+.feature-chevron{margin-left:auto;flex:none;color:var(--muted);font-size:20px;transition:transform .18s}
+button.feature-card[aria-expanded=true] .feature-chevron{transform:rotate(90deg)}
+.feature-details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:-6px 0 17px;padding:14px 17px;box-shadow:0 6px 19px color-mix(in srgb,var(--line) 35%,transparent);animation:pop-in .16s ease-out}
+.feature-details-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:7px}
+.feature-details h3{font-size:16px;margin:0}.feature-details p{margin:7px 0;line-height:1.55;font-size:13px}.feature-details .feature-close{flex:none;padding:4px 9px;min-height:28px;font-size:12px}
+.disease-list{display:grid;gap:6px;margin:10px 0}.disease-list>div{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.4}.disease-badge{flex:none;background:var(--soft);color:var(--muted);border-radius:20px;padding:4px 8px;font-size:11px}.disease-badge.available{background:var(--goodbg);color:var(--good);font-weight:650}.feature-breeds{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.feature-breeds span{font-size:12px;background:var(--soft);border:1px solid var(--line);border-radius:20px;padding:4px 8px}
+@media(prefers-reduced-motion:reduce){.feature-details,.feature-chevron{animation:none;transition:none}}
 .feature-card small{font-size:12px;display:block;line-height:1.35;margin-top:3px}
 .feature-icon{display:grid;place-items:center;width:39px;height:39px;flex:none;background:var(--tint);color:var(--accent);border-radius:10px}
 .feature-icon svg{width:22px;height:22px}
@@ -216,12 +226,15 @@ button:not(:disabled):active{transform:scale(.98)}
 </div>
 </nav></header>
 <main>
-<div class="page-intro"><div><span class="eyebrow">Detection workspace</span><h1>Livestock vision, made explainable.</h1><p class="muted">Identify cattle and screen visible skin symptoms in one place.</p></div><span class="intro-badge">Research prototype</span></div>
+<div class="page-intro"><div><h1>AI &amp; ML Powered Cattle Intelligence</h1><p class="muted">Identify cattle and screen visible skin symptoms in one place.</p></div><span class="intro-badge">Research prototype</span></div>
 <div class="feature-grid" aria-label="What Pashu Drishti does">
-<div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M7 7Q3 5 3 2m14 5q4-2 4-5M6 7 2 8q0 4 5 4m11-5 4 1q0 4-5 4M7 7q5-4 10 0l-1 8q4 4 0 6H8q-4-2 0-6zM9 10h.01M15 10h.01M10 18h.01m4 0h.01"/></svg></div><div><h3>10-breed identification</h3><small>Live camera or image upload</small></div></div>
-<div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6q0 6-8 9-8-3-8-9V7zM12 8v8m-4-4h8"/></svg></div><div><h3>Lumpy Skin Disease Detection</h3><small>Screen a frame · Not a diagnosis</small></div></div>
-<div class="feature-card"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3 22 9 12 15 2 9zM2 13l10 6 10-6M2 17l10 5 10-5"/></svg></div><div><h3>Explainable AI</h3><small>See the model’s focus with Grad-CAM</small></div></div>
+<button type="button" id="feature-breed" class="feature-card" aria-expanded="false" aria-controls="info-breed"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M7 7Q3 5 3 2m14 5q4-2 4-5M6 7 2 8q0 4 5 4m11-5 4 1q0 4-5 4M7 7q5-4 10 0l-1 8q4 4 0 6H8q-4-2 0-6zM9 10h.01M15 10h.01M10 18h.01m4 0h.01"/></svg></div><div><h3>10-breed identification</h3><small>Live camera or image upload</small></div><span class="feature-chevron" aria-hidden="true">›</span></button>
+<button type="button" id="feature-disease" class="feature-card" aria-expanded="false" aria-controls="info-disease"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v6q0 6-8 9-8-3-8-9V7zM12 8v8m-4-4h8"/></svg></div><div><h3>Disease Detection</h3><small>Available &amp; planned screenings</small></div><span class="feature-chevron" aria-hidden="true">›</span></button>
+<button type="button" id="feature-explain" class="feature-card" aria-expanded="false" aria-controls="info-explain"><div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3 22 9 12 15 2 9zM2 13l10 6 10-6M2 17l10 5 10-5"/></svg></div><div><h3>Explainable AI</h3><small>See the model’s focus with Grad-CAM</small></div><span class="feature-chevron" aria-hidden="true">›</span></button>
 </div>
+<div id="info-breed" class="feature-details" role="region" aria-labelledby="info-breed-title" hidden><div class="feature-details-head"><h3 id="info-breed-title">Cattle breed identification</h3><button class="feature-close" type="button" data-close-feature="breed">Close</button></div><p class="muted">YOLOv8 locates the cow; EfficientNet-B0 estimates the breed from the detected region. The model supports these 10 breeds:</p><div class="feature-breeds"><span>Ayrshire</span><span>Brown Swiss</span><span>Holstein Friesian</span><span>Jersey</span><span>Red Dane</span><span>Bargur</span><span>Gir</span><span>Hallikar</span><span>Ongole</span><span>Tharparkar</span></div><p class="muted">A higher score is model confidence, not proof of breed. Other detected objects are shown separately.</p></div>
+<div id="info-disease" class="feature-details" role="region" aria-labelledby="info-disease-title" hidden><div class="feature-details-head"><h3 id="info-disease-title">Disease Detection</h3><button class="feature-close" type="button" data-close-feature="disease">Close</button></div><div class="disease-list" aria-label="Screening availability"><div><strong>Lumpy Skin Disease (LSD)</strong><span class="disease-badge available">Currently available</span></div><div><strong>Ringworm</strong><span class="disease-badge">Planned</span></div><div><strong>Infectious bovine keratoconjunctivitis (Pinkeye)</strong><span class="disease-badge">Planned</span></div><div><strong>Foot-and-mouth disease (FMD)</strong><span class="disease-badge">Planned</span></div></div><p class="muted">Planned screenings are not yet trained or available. They would require separate labelled datasets and independent veterinary validation.</p><p class="muted">A separate EfficientNet-B0 model screens clear photos for visible skin signs. Red indicates possible LSD signs, yellow means uncertain, and green means no visible signs predicted. Clear skin-lesion close-ups work better than distant views.</p><p class="muted">Visual screening only. A negative result does not rule out LSD; a veterinarian must confirm disease.</p></div>
+<div id="info-explain" class="feature-details" role="region" aria-labelledby="info-explain-title" hidden><div class="feature-details-head"><h3 id="info-explain-title">Explainable AI · Grad-CAM</h3><button class="feature-close" type="button" data-close-feature="explain">Close</button></div><p class="muted">Grad-CAM highlights image regions that contributed to the predicted breed. Warmer colors indicate stronger influence on the classifier. The heatmap helps inspect the prediction, but is not independent evidence of disease.</p></div>
 <div class="grid">
 <section aria-label="Detection workspace">
 <div class="row toolbar"><div class="tabs"><button id="upload" aria-pressed="true"><svg><use href="#photo"/></svg>Upload Image</button><button id="live" aria-pressed="false"><svg><use href="#camera"/></svg>Live Camera</button></div><span id="state" class="pill end">Standby</span></div>
@@ -256,6 +269,20 @@ button:not(:disabled):active{transform:scale(.98)}
 </main>
 <script>
 const $ = id => document.getElementById(id);
+const featureKeys=['breed','disease','explain'];
+function toggleFeature(key){
+  const open=$('info-'+key).hidden;
+  for(const name of featureKeys){
+    const active=open&&name===key;
+    $('info-'+name).hidden=!active;
+    $('feature-'+name).setAttribute('aria-expanded',String(active));
+  }
+}
+for(const key of featureKeys){
+  $('feature-'+key).addEventListener('click',()=>toggleFeature(key));
+  document.querySelector('[data-close-feature="'+key+'"]').addEventListener('click',()=>{toggleFeature(key);$('feature-'+key).focus()});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const key=featureKeys.find(name=>!$('info-'+name).hidden);if(key){toggleFeature(key);$('feature-'+key).focus()}}});
 const device = matchMedia('(prefers-color-scheme: dark)');
 let preference;
 try { preference = localStorage.getItem('theme'); } catch {}
