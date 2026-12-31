@@ -171,9 +171,9 @@ def regional_review(im, boxes, scores, scaled_size, full_score, score_patch):
     weighted = .25*full_score + .75*avg
     # High-sensitivity visual screening flag: agreement across spatial regions
     # with a weighted aggregate, or corroboration of an already positive-leaning image.
-    candidate = max(full_score,
-        weighted if support>=8 and weighted>=.8 else full_score,
-        avg if full_score>=.5 and strong>=8 and avg>=.8 else full_score)
+    # Screen positive on a consistent regional pattern, not a single high crop.
+    # This more sensitive exploratory rule was tested separately on healthy images.
+    candidate = max(full_score, avg if support>=8 and avg>=.8 else full_score)
     return {"regions":len(values),"supporting_regions":support,"strong_regions":strong,
             "average":round(avg*100,1),"full_image_score":round(full_score*100,1),
             "weighted_score":round(weighted*100,1),"consensus":support>=8 and avg>=.8,
@@ -207,7 +207,9 @@ def api_screen_lsd(file: UploadFile = File(...)):
         p = review['selected_score']
         probs = np.array([1-p,p],dtype=np.float64)
     index = int(probs.argmax()); confidence = float(probs[index])
-    uncertain = confidence < 0.80
+    # Asymmetric visual triage: 45–60% is an uncertain decision band.
+    lsd_score = float(probs[1])
+    uncertain = .45 <= lsd_score <= .60
     return {"status":"uncertain" if uncertain else "screened",
             "result":"Uncertain — manual review needed" if uncertain else LSD_LABELS[index],
             "confidence":round(confidence*100,1),
