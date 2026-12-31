@@ -1,0 +1,44 @@
+# Pashu Drishti (पशु दृष्टि) — Cattle Breed Detection System
+Pashu Drishti is an explainable computer vision system for cattle detection and breed classification, combining YOLOv8, EfficientNet-B0 and Grad-CAM for image-based and live-camera inference. 
+
+## Run locally
+Use Python 3.11 or 3.12 in a dedicated virtual environment.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -c 'from ultralytics import YOLO; YOLO("models/yolov8n.pt")'
+uvicorn app:app --host 127.0.0.1 --port 8000
+```
+Open http://127.0.0.1:8000, upload a clear cattle image, and inspect its predicted breed and attribution map.
+
+## Model and dataset
+- Original training notebook is archived separately and not included.
+- Active classifier: `models/breed_classifier_10_b0.pth` (10-class fine-tuned EfficientNet-B0). The original 5-class checkpoint is archived separately and no longer bundled with the local app.
+- Class output order: Ayrshire, Brown Swiss, Holstein Friesian, Jersey, Red Dane, Bargur, Gir, Hallikar, Ongole, Tharparkar.
+- The 10-breed training deduplicated 7,230 images and used YOLO cow crops. Test subset: 958 detected crops, 96.76% accuracy and 95.83% macro F1; these are provisional, not independent animal-level results because historical training overlap and incomplete animal IDs are possible.
+- Added Indian data: Kam et al., Indigenous Indian Cattle Breed Dataset, DOI 10.17632/xc3j9v382w.1 (CC BY 4.0).
+- Original dataset: 2,365 images, before YOLO crop filtering. Dataset is not bundled.
+- Original notebook reports ~86% validation accuracy, but no saved evaluation output was present.
+- Restoration sanity check: 22/25 random raw dataset images classified correctly; this is not an independent or held-out evaluation and does not replace the original validation metric.
+- An uncertain score below 60% is flagged for manual review. Image classification is not definitive breed identification.
+- The app uses the largest cow detection, matching the original notebook design.
+
+## Attribution and deployment
+Original model and notebook recovered from the prior team project. Do not publish collaborator code, weights, dataset images, or evaluation claims without appropriate permission and attribution. YOLOv8 is provided by Ultralytics; check the terms that apply before public distribution or hosted deployment. YOLO weights are not included; the local setup command downloads them from the official Ultralytics package.
+
+## Historical five-class restoration test
+Using the same balanced random sample of 25 original dataset photos (seed 42):
+- 24/25 images produced a cow detection.
+- 23/25 inputs had the correct predicted breed (23/24 detected inputs).
+- All detected inputs returned a Grad-CAM image and five class scores.
+- The home page, health endpoint, invalid-image handling and no-cow condition passed.
+
+This is a smoke test on the original dataset, which may include training examples; it is **not** a clean test set or an accuracy claim.
+
+## Using the console
+Choose **Upload Image** and run identification, or choose **Live Camera** and click **Start Camera** to grant access. Camera access requires localhost or a secure browser context. The browser samples up to two frames per second for local inference. The box and scores refer to the largest detected cow in the latest processed frame. **Freeze & explain** pauses sampling for a Grad-CAM result; resume or stop the camera when finished. Frames are not saved. The theme follows your device until you select a theme in this browser.
+
+
+## Lumpy Skin Symptoms Screening
+Separate EfficientNet-B0 checkpoint: `models/lsd_screening_b0.pth`. Full-image screening, separate from breed identification; not a diagnosis or virus test. Dataset: Paul and Biswas (2026), Mendeley Data DOI 10.17632/ggpwpscjvm.1 (CC BY 4.0), 692 healthy and 476 LSD-labeled field photographs. Provisional image-level test on 176 photos: 98.86% accuracy; 98.82% macro F1, 2 false negatives among 72 LSD photos. Animal-level independence not established. Low model confidence is flagged for review; thresholds and softmax scores are not clinically validated. Consult a veterinarian for confirmation.

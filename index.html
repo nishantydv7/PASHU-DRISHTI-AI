@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pashu Drishti (पशु दृष्टि) · Cattle breed detection</title>
+<style>
+:root{color-scheme:light;--bg:#f5f7f7;--surface:white;--ink:#182524;--muted:#596b6a;--line:#dfe6e5;--soft:#f1f5f4;--dot:#d6dfdd;--accent:#087454;--tint:#e4f5ed;--warn:#955107;--amber:#fff2dc}
+[data-theme=dark]{color-scheme:dark;--bg:#101515;--surface:#19201f;--ink:#eef5f3;--muted:#abbcb9;--line:#303d3b;--soft:#131b1a;--dot:#273432;--accent:#69d7ad;--tint:#183a30;--warn:#ffca79;--amber:#49331f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+nav,main{width:min(1240px,92%);margin:auto}
+nav,.row,button,.brand,.pill,.tabs{display:flex;align-items:center;gap:9px}
+nav{height:74px}
+.brand{font-size:20px;font-weight:680;letter-spacing:-.7px}
+.logo{width:39px;height:39px;color:white;background:#087454;padding:6px;border-radius:11px}
+.hindi{font-size:17px;color:var(--muted);border-left:1px solid var(--line);padding-left:14px;margin-left:5px}
+.end{margin-left:auto}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.7;flex:none}
+button{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 15px;height:40px;font:inherit;font-weight:560;color:inherit;cursor:pointer;justify-content:center;white-space:nowrap}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.48;cursor:default}
+.primary{color:white;background:#087454;border-color:transparent}
+.primary:hover:not(:disabled){background:#075d45}
+#theme{padding:0;width:38px;height:38px}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:-.9px;margin:30px 0 19px}
+h2{font-size:17px;letter-spacing:-.35px}
+h3{font-size:14px;font-weight:600}
+small,.muted,footer,#status{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,32%);gap:20px}
+section,aside{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:0 2px 5px #0d292508}
+section{display:flex;flex-direction:column;padding:18px}
+.tabs{background:var(--soft);border-radius:10px;padding:4px;gap:3px}
+.tabs button{height:35px;border:1px solid transparent;color:var(--muted);font-size:13px;background:none}
+.tabs [aria-pressed=true]{background:var(--surface);box-shadow:0 1px 4px #09231c14;color:var(--accent);border-color:var(--line)}
+.pill{font-weight:540;font-size:12px;border-radius:30px;padding:5px 10px;color:var(--muted);background:var(--soft);gap:6px}
+.pill:before{content:"";background:currentColor;width:6px;height:6px;border-radius:50%}
+.good{color:var(--accent);background:var(--tint)}
+.warn{color:var(--warn);background:var(--amber)}
+#stage{position:relative;display:grid;place-items:center;flex:1;min-height:clamp(380px,51vh,620px);margin:17px 0;border-radius:11px;overflow:hidden;background:radial-gradient(var(--dot) .85px,transparent 1px) center/17px 17px,var(--soft);border:1px solid var(--line)}
+#stage.active{background:#0b1010}
+.corner{position:absolute;width:22px;height:22px;border:solid var(--muted);border-width:2px 0 0 2px;border-radius:5px 0 0;opacity:.55;top:18px;left:18px}
+.corner:nth-child(2){left:auto;right:18px;transform:rotate(90deg)}
+.corner:nth-child(3){top:auto;bottom:18px;transform:rotate(-90deg)}
+.corner:nth-child(4){inset:auto 18px 18px auto;transform:rotate(180deg)}
+.active .corner,.active #prompt{display:none}
+#prompt{text-align:center;padding:24px}
+#symbol{display:grid;place-items:center;width:64px;height:64px;background:var(--surface);color:var(--accent);border:1px solid var(--line);border-radius:18px;margin:0 auto 17px;box-shadow:0 3px 7px #142e2508}
+#symbol svg{width:30px;height:30px}
+#prompt h2{font-size:20px}
+#hint{margin:5px 0 22px}
+#choose{margin:auto;padding:0 21px}
+#media{position:absolute}
+video,#preview{display:block;width:100%;height:100%}
+#box{position:absolute;border:2px solid #56f7ae;box-shadow:0 0 0 1px #0007}
+#label{position:absolute;max-width:100%;background:#07543e;color:white;border-radius:4px;padding:3px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+#box.low{border-color:#ffca69}
+#box.low+#label{background:#693900}
+#status{overflow-wrap:anywhere;margin-right:auto}
+#actions{min-height:40px;flex-wrap:wrap}
+aside{padding:0 22px}
+.block{padding:19px 0;border-bottom:1px solid var(--line)}
+.block:last-child{border:0}
+.block svg{color:var(--accent)}
+#breed{font-size:23px;letter-spacing:-.7px;font-weight:620;margin:3px 0 13px}
+.metrics{display:grid;grid-template-columns:1fr 1fr}
+.metrics div+div{padding-left:18px;border-left:1px solid var(--line)}
+b{display:block;font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+#confidence{color:var(--accent)}
+#notice{margin-top:8px;color:var(--warn);font-size:13px}
+.bar{display:grid;align-items:center;grid-template-columns:108px 1fr 51px;gap:8px;font-size:13px;margin-top:11px;font-variant-numeric:tabular-nums}
+.bar span:last-child{text-align:right}
+.track{height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.fill{background:var(--accent);height:100%;border-radius:6px}
+#cam{margin-top:12px;background:var(--soft);border-radius:8px;display:grid;place-items:center;text-align:center;min-height:86px}
+#cam small{padding:14px}
+#heat{width:100%;height:155px;object-fit:contain;background:#101514;border-radius:8px}
+ #lsd-section{margin-top:20px}
+footer{padding:16px 0 25px;font-size:12px}
+@media(max-width:850px){
+.grid{grid-template-columns:1fr;gap:14px}nav,main{width:94%}nav{height:62px}.brand{font-size:18px}.hindi{font-size:15px;padding-left:9px;margin:0}
+h1{font-size:21px;margin:19px 0 13px}section{padding:12px}#stage{min-height:clamp(290px,46vh,510px);margin:12px 0}
+.tabs{width:100%}.tabs button{flex:1;padding:0 5px}.toolbar>.pill{display:none}#actions button{flex:auto}#status{width:100%}aside{padding:0 16px}.block{padding:15px 0}
+}
+@media(max-width:370px){.tabs button{font-size:12px;gap:4px}.bar{grid-template-columns:104px 1fr 46px}}
+
+/* Pashu Drishti — warm Indian-inspired, accessible visual polish. */
+:root{--bg:#faf5eb;--surface:#fffdf8;--ink:#36252f;--muted:#70615f;--line:#e6dbcc;--soft:#f7eee0;--dot:#dfcdbb;--accent:#a34f35;--tint:#f6e4d9;--warn:#8d4d13;--amber:#fff0d1;--good:#18724d;--goodbg:#e4f3e9;--brand:#532e42}
+[data-theme=dark]{--bg:#1d171a;--surface:#2a2026;--ink:#f7ede7;--muted:#c7b5b4;--line:#48373e;--soft:#33272e;--dot:#513a44;--accent:#f2a589;--tint:#492f2b;--warn:#ffd086;--amber:#4b3821;--good:#8ee0a9;--goodbg:#234432;--brand:#f5c9ba}
+body{background:var(--bg)}
+header{border-bottom:1px solid var(--line);position:relative;}
+header:after{content:"";position:absolute;inset:auto 0 -4px;height:4px;background:repeating-linear-gradient(110deg,#a34f35 0 13px,#d69b56 13px 17px,#532e42 17px 30px,#faf5eb 30px 34px);opacity:.8}
+nav{height:70px}.brand{color:var(--brand);letter-spacing:-.8px}.logo{background:#532e42;color:#ffe8c6;border-radius:12px}.hindi{color:var(--muted)}
+.page-intro{display:flex;justify-content:space-between;align-items:end;gap:18px;margin:30px 0 20px}
+.eyebrow{display:block;color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.11em;margin-bottom:4px}
+.page-intro h1{margin:0 0 5px;font-size:29px;color:var(--ink);letter-spacing:-1.05px}
+.intro-tags{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.intro-tags span{border:1px solid var(--line);padding:6px 10px;border-radius:20px;font-size:12px;color:var(--muted);background:var(--surface);white-space:nowrap}
+section,aside{border-radius:17px;box-shadow:0 4px 18px #422a220a}
+.primary{background:#a34f35;color:#fffdf8}.primary:hover:not(:disabled){background:#853d2a}
+.good{color:var(--good);background:var(--goodbg)}
+#confidence{color:var(--good)}
+.tabs [aria-pressed=true]{color:var(--accent)}
+#stage{background:radial-gradient(var(--dot) .8px,transparent 1px) center/18px 18px,var(--soft)}
+#stage.active{background:#111312}
+#symbol{color:var(--accent);background:var(--surface)}
+.fill{background:var(--accent)}
+#lsd-section{margin-top:20px;padding:22px}
+.screen-head{display:flex;gap:12px;align-items:center;margin-bottom:16px}
+.screen-icon{width:46px;height:46px;display:grid;place-items:center;color:var(--accent);background:var(--tint);border-radius:13px;flex:none}
+.screen-icon svg{width:25px;height:25px}
+.screen-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,32%);gap:16px}
+.screen-actions{flex-wrap:wrap;margin:12px 0 6px}
+.file-name{overflow-wrap:anywhere}
+#lsd-preview{display:block;max-width:100%;width:160px;height:105px;object-fit:contain;margin-top:10px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
+.screen-output{background:var(--soft);padding:14px 16px;border-radius:12px;border:1px solid var(--line)}
+.screen-output h3{font-size:17px;margin-top:5px;color:var(--ink)}
+.screen-caution{background:var(--amber);color:var(--warn);border-radius:9px;padding:10px 12px;margin-top:14px;font-size:12px;display:flex;gap:7px;align-items:flex-start}
+@media(max-width:850px){.page-intro{margin:21px 0 14px;align-items:flex-start;flex-direction:column;gap:9px}.page-intro h1{font-size:23px}.intro-tags{justify-content:flex-start}.screen-grid{grid-template-columns:1fr;gap:12px}#lsd-section{padding:14px;margin-top:14px}.screen-badge{display:none}}
+@media(max-width:400px){.screen-actions>*{flex:1}.page-intro h1{font-size:22px}.screen-head{gap:9px}}
+</style>
+</head>
+<body>
+<svg style="display:none" aria-hidden="true">
+<symbol id="photo" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 2v11q0 1-2 1H4q-2 0-2-2V8q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></symbol>
+</svg>
+<header><nav>
+<div class="brand"><svg class="logo" viewBox="0 0 32 32"><path d="M2 9V3h6m16 0h6v6M2 23v6h6m16 0h6v-6M10 10Q6 9 7 6m15 4q4-1 3-4M9 11Q5 10 4 12q2 5 6 3m13-4q4-1 5 1-2 5-6 3M10 19 9 12q0-3 7-3t7 3l-1 7"/><rect x="10" y="18" width="12" height="8" rx="4"/><path d="M14 22h.2m3.6 0h.2M13 14h.1m5.8 0h.1"/></svg>Pashu Drishti</div>
+<span lang="hi" class="hindi">पशु दृष्टि</span>
+<button id="theme" class="end"><svg viewBox="0 0 24 24"><path id="moon" d="M21 13a9 9 0 0 1-10-10 9 9 0 1 0 10 10Z"/><g id="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button>
+</nav></header>
+<main>
+<div class="page-intro"><div><span class="eyebrow">Pashu Drishti · Livestock vision</span><h1>Cattle breed detection</h1><p class="muted">Identify cattle breeds and screen visible skin symptoms with explainable AI.</p></div><div class="intro-tags"><span>10 breeds</span><span>Lumpy skin screening</span></div></div>
+<div class="grid">
+<section aria-label="Detection workspace">
+<div class="row toolbar"><div class="tabs"><button id="upload" aria-pressed="true"><svg><use href="#photo"/></svg>Upload Image</button><button id="live" aria-pressed="false"><svg><use href="#camera"/></svg>Live Camera</button></div><span id="state" class="pill end">Standby</span></div>
+<div id="stage">
+<i class="corner"></i><i class="corner"></i><i class="corner"></i><i class="corner"></i>
+<div id="prompt"><div id="symbol"><svg><use id="icon" href="#photo"/></svg></div>
+<h2 id="title">Upload a cattle image</h2><p id="hint" class="muted">JPG, PNG or WebP · Up to 10 MB</p>
+<button id="choose" class="primary"><svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Choose Image</button></div>
+<div id="media" hidden><video muted playsinline hidden></video><img id="preview" hidden alt="Cattle input"><div id="box" hidden></div><span id="label" hidden></span></div>
+</div>
+<input id="file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<div id="actions" class="row"><span id="status" role="status">No image selected</span>
+<button id="change" hidden>Change Image</button><button id="go" class="primary" disabled><svg><use href="#scan"/></svg>Run identification</button>
+<button id="freeze" hidden>Freeze &amp; explain</button><button id="stop" hidden>Stop Camera</button></div>
+</section>
+<aside aria-label="Analysis">
+<div class="row block"><svg viewBox="0 0 24 24"><path d="M4 20v-6m6 6V4m6 16V9m5 11V6"/></svg><h2>Analysis</h2><span id="tag" class="pill end">Awaiting input</span></div>
+<div class="block"><small>Predicted breed</small><div id="breed">—</div>
+<div class="metrics"><div><small>Confidence</small><b id="confidence">—</b></div><div><small>Detection score</small><b id="score">—</b></div></div><p id="notice" hidden></p></div>
+<div class="block"><h3>Class probabilities</h3><div id="bars"></div></div>
+<div class="block"><div class="row"><svg><use href="#scan"/></svg><h3>Grad-CAM attention</h3></div><div id="cam"><small id="help">Heatmap appears after identification</small><img id="heat" alt="Grad-CAM over the detected cow" hidden></div></div>
+</aside>
+</div>
+<section id="lsd-section" aria-label="Lumpy Skin Symptoms Screening">
+<div class="screen-head"><div class="screen-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 4v8l-7 6-7-6V7z"/><path d="M12 8v7m-3.5-3.5h7"/></svg></div><div><span class="eyebrow">Cattle health · Visual screening</span><h2>Lumpy Skin Symptoms Screening</h2></div><span class="pill screen-badge end">Research prototype</span></div>
+<div class="screen-grid"><div><p class="muted">Upload a clear photograph of cattle skin or visible lesions. The separate AI model screens for possible visible LSD signs.</p>
+<div class="row screen-actions"><input id="lsd-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Cattle skin photograph" hidden><button id="lsd-choose"><svg><use href="#photo"/></svg>Choose image</button><button id="lsd-go" class="primary" disabled>Screen symptoms</button></div><p id="lsd-filename" class="muted file-name">No image selected · JPG, PNG or WebP · Up to 10 MB</p><img id="lsd-preview" hidden alt="Selected cattle skin photograph"></div>
+<div class="screen-output"><small>Screening result</small><div id="lsd-result" role="status"><h3>Awaiting image</h3><p class="muted">Possible visible signs will appear here.</p></div></div></div>
+<p class="screen-caution"><span aria-hidden="true">ⓘ</span> Not a diagnosis or virus test. No visible signs do not rule out LSD. Consult a veterinarian for confirmation.</p>
+</section>
+<footer>Analysis uses the largest detected cow. Scores and heatmaps are model estimates, not proof of breed.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const device = matchMedia('(prefers-color-scheme: dark)');
+let preference;
+try { preference = localStorage.getItem('theme'); } catch {}
+function theme(){
+  const dark = preference ? preference==='dark' : device.matches;
+  document.documentElement.dataset.theme = dark?'dark':'light';
+  $('moon').style.display = dark?'none':'';
+  $('sun').style.display = dark?'':'none';
+  $('theme').title = 'Switch to '+(dark?'light':'dark')+' theme';
+  $('theme').setAttribute('aria-label',$('theme').title);
+}
+theme();
+device.onchange=theme;
+$('theme').onclick=()=>{
+  preference=document.documentElement.dataset.theme==='dark'?'light':'dark';
+  try { localStorage.setItem('theme',preference); } catch {}
+  theme();
+};
+
+const video=document.querySelector('video'), preview=$('preview'), file=$('file');
+const breeds=['Ayrshire','Brown Swiss','Holstein Friesian','Jersey','Red Dane','Bargur','Gir','Hallikar','Ongole','Tharparkar'];
+let live=false, stream=null, frozen=false, generation=0, timer, url, currentBox;
+function status(message,state='Standby'){
+  $('status').textContent=message;
+  $('state').textContent=state;
+  $('state').className='pill end'+(state==='Live'?' good':'');
+}
+// Fit the media itself, not the surrounding letterboxed workspace.
+function fit(){
+  const source=video.hidden?preview:video;
+  const w=source.videoWidth||source.naturalWidth, h=source.videoHeight||source.naturalHeight;
+  if(!w||!h)return;
+  const scale=Math.min($('stage').clientWidth/w,$('stage').clientHeight/h);
+  const width=w*scale,height=h*scale;
+  Object.assign($('media').style,{width:width+'px',height:height+'px'});
+  if(!currentBox)return;
+  const [x,y,right,bottom]=currentBox;
+  Object.assign($('box').style,{left:x*100+'%',top:y*100+'%',width:(right-x)*100+'%',height:(bottom-y)*100+'%'});
+  const label=$('label');
+  label.style.left=Math.max(0,Math.min(x*width,width-label.offsetWidth))+'px';
+  label.style.top=Math.max(0,y*height-label.offsetHeight)+'px';
+}
+new ResizeObserver(fit).observe($('stage'));
+video.onresize=()=>{
+  if(video.hidden)return;
+  currentBox=null;
+  $('box').hidden=$('label').hidden=true;
+  fit();
+};
+preview.onload=fit;
+
+function render(r={}){
+  const low=r.status==='uncertain', none=r.status==='no_cow';
+  $('tag').textContent=low?'Manual review':none?'No detection':r.breed?'Identified':'Awaiting input';
+  $('tag').className='pill end '+(low||none?'warn':r.breed?'good':'');
+  $('breed').textContent=none?'No cow detected':r.breed||'—';
+  $('confidence').textContent=r.breed?r.confidence+'%':'—';
+  $('score').textContent=r.breed?r.detector_confidence+'%':'—';
+  $('notice').hidden=!low;
+  $('notice').textContent=low?r.message:'';
+  $('bars').replaceChildren();
+  const scores=r.scores?.slice().sort((a,b)=>b.score-a.score) || breeds.map(breed=>({breed}));
+  for(const {breed,score} of scores){
+    const row=document.createElement('div');
+    row.className='bar';
+    row.innerHTML='<span></span><div class="track"><div class="fill"></div></div><span></span>';
+    row.firstChild.textContent=breed;
+    row.querySelector('.fill').style.width=(score||0)+'%';
+    row.lastChild.textContent=score===undefined?'—':score+'%';
+    $('bars').append(row);
+  }
+  $('heat').hidden=!r.heatmap;
+  $('help').hidden=!!r.heatmap;
+  if(r.heatmap)$('heat').src=r.heatmap;
+  else $('heat').removeAttribute('src');
+  $('help').textContent=none?'No cow to explain':live?'Freeze a frame to generate a heatmap':'Heatmap appears after identification';
+  currentBox=r.box;
+  $('box').hidden=$('label').hidden=!currentBox;
+  $('box').className=low?'low':'';
+  $('label').textContent=r.breed?r.breed+' · '+r.confidence+'%':'';
+  fit();
+}
+function release(){
+  generation++;
+  clearTimeout(timer);
+  stream?.getTracks().forEach(track=>track.stop());
+  stream=null;
+  video.srcObject=null;
+  if(url)URL.revokeObjectURL(url);
+  url=null;
+  preview.removeAttribute('src');
+}
+function showMedia(type){
+  video.hidden=type!=='video';
+  preview.hidden=type!=='image';
+  $('media').hidden=!type;
+  $('stage').classList.toggle('active',!!type);
+  fit();
+}
+function reset(camera){
+  release();
+  live=camera;
+  frozen=false;
+  file.value='';
+  $('upload').ariaPressed=String(!live);
+  $('live').ariaPressed=String(live);
+  $('icon').setAttribute('href',live?'#camera':'#photo');
+  $('title').textContent=live?'Camera is off':'Upload a cattle image';
+  $('hint').textContent=live?'Allow camera access to begin live detection.':'JPG, PNG or WebP · Up to 10 MB';
+  $('choose').innerHTML=live?'<svg><use href="#camera"/></svg>Start Camera':'<svg viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Choose Image';
+  $('choose').disabled=false;
+  $('change').hidden=$('freeze').hidden=$('stop').hidden=true;
+  $('go').hidden=live;
+  $('go').onclick=null;
+  $('go').disabled=true;
+  showMedia(null);
+  render();
+  status(live?'Camera stopped':'No image selected');
+}
+$('upload').onclick=()=>{if(live)reset(false)};
+$('live').onclick=()=>{if(!live)reset(true)};
+$('stop').onclick=()=>reset(true);
+window.addEventListener('pagehide',()=>reset(live));
+$('choose').onclick=()=>live?start():file.click();
+$('change').onclick=()=>file.click();
+function display(blob){
+  if(url)URL.revokeObjectURL(url);
+  preview.src=url=URL.createObjectURL(blob);
+  showMedia('image');
+}
+file.onchange=()=>{
+  const image=file.files[0];
+  if(!image||live)return;
+  reset(false);
+  if(image.size>10485760)return status('Image must be 10 MB or smaller.');
+  const id=generation;
+  display(image);
+  status(image.name,'Ready');
+  $('change').hidden=false;
+  preview.decode().then(()=>{
+    if(id!==generation)return;
+    $('go').disabled=false;
+    $('go').onclick=()=>identify(image,id);
+  }).catch(()=>{
+    if(id===generation){reset(false);status('Please choose a valid JPG, PNG or WebP.')}
+  });
+};
+// Serialize inference across restarts and discard responses from prior modes.
+let pending=Promise.resolve();
+function predict(blob,id,quick=false){
+  pending=pending.catch(()=>{}).then(async()=>{
+    if(id!==generation)return;
+    const body=new FormData();
+    body.append('file',blob,'input.jpg');
+    const response=await fetch(quick?'/predict?live=true':'/predict',{method:'POST',body});
+    const result=await response.json();
+    if(!response.ok)throw Error(result.detail||'Analysis failed');
+    return result;
+  });
+  return pending;
+}
+async function identify(blob,id){
+  $('go').disabled=true;
+  status('Analysing image…','Processing');
+  try{
+    const result=await predict(blob,id);
+    if(id!==generation)return;
+    render(result);
+    status(result.status==='no_cow'?result.message:'Analysis complete',live?'Frozen':'Complete');
+  }catch(error){if(id===generation)status(error.message)}
+  finally{if(id===generation)$('go').disabled=false}
+}
+function fail(message){
+  reset(true);
+  status(message,'Camera off');
+}
+async function start(){
+  if(!navigator.mediaDevices?.getUserMedia)return fail('Camera unavailable. Use localhost or HTTPS, or upload an image.');
+  const id=++generation;
+  $('choose').disabled=true;
+  $('stop').hidden=false;
+  status('Waiting for camera access…');
+  try{
+    const input=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    if(id!==generation){input.getTracks().forEach(t=>t.stop());return}
+    stream=input;
+    input.getVideoTracks()[0].onended=()=>{if(stream===input)fail('Camera disconnected. Please restart it.')};
+    showMedia('video');
+    video.srcObject=input;
+    await video.play();
+    if(id!==generation)return;
+    resume();
+  }catch(error){
+    if(id===generation)fail(error.name==='NotAllowedError'?'Camera access denied. Allow access in browser settings or upload an image.':'Cannot start camera. Check the device or upload an image.');
+  }
+}
+function capture(){
+  const canvas=document.createElement('canvas');
+  const scale=Math.min(1,800/Math.max(video.videoWidth,video.videoHeight));
+  canvas.width=Math.round(video.videoWidth*scale);
+  canvas.height=Math.round(video.videoHeight*scale);
+  canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);
+  return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error('Frame unavailable')),'image/jpeg',.9));
+}
+async function sample(id){
+  const time=performance.now(), width=video.videoWidth,height=video.videoHeight;
+  try{
+    const frame=await capture();
+    if(id!==generation)return;
+    const result=await predict(frame,id,true);
+    if(id!==generation)return;
+    if(width===video.videoWidth&&height===video.videoHeight){
+      render(result);
+      status(result.status==='uncertain'?'Low confidence · Review breed':result.breed?'Live detection':'No cow detected','Live');
+    }
+    timer=setTimeout(()=>sample(id),Math.max(0,500-(performance.now()-time)));
+  }catch{if(id===generation)fail('Live analysis failed. Restart the camera or upload an image.')}
+}
+function resume(){
+  frozen=false;
+  if(url)URL.revokeObjectURL(url);
+  url=null;
+  preview.removeAttribute('src');
+  $('freeze').hidden=false;
+  $('freeze').textContent='Freeze & explain';
+  showMedia('video');
+  render();
+  status('Detecting…','Live');
+  sample(++generation);
+}
+$('freeze').onclick=async()=>{
+  if(frozen)return resume();
+  const id=++generation;
+  clearTimeout(timer);
+  frozen=true;
+  $('freeze').textContent='Resume live';
+  render();
+  try{
+    const frame=await capture();
+    if(id!==generation)return;
+    display(frame);
+    await identify(frame,id);
+  }catch{if(id===generation)fail('Could not capture a frame. Restart the camera.')}
+};
+reset(false);
+
+const lsdFile=$('lsd-file'),lsdGo=$('lsd-go'),lsdResult=$('lsd-result'),lsdPreview=$('lsd-preview');
+let lsdPreviewUrl;
+$('lsd-choose').onclick=()=>lsdFile.click();
+let lsdGeneration=0;
+lsdFile.onchange=()=>{
+ lsdGeneration++;
+ const selected=lsdFile.files[0];lsdGo.disabled=!selected;lsdResult.textContent=selected?'Ready to screen':'Awaiting image';
+ $('lsd-filename').textContent=selected?selected.name:'No image selected · JPG, PNG or WebP · Up to 10 MB';
+ if(lsdPreviewUrl)URL.revokeObjectURL(lsdPreviewUrl);
+ lsdPreviewUrl=null;lsdPreview.hidden=true;lsdPreview.removeAttribute('src');
+ if(selected&&selected.size<=10485760){lsdPreview.src=lsdPreviewUrl=URL.createObjectURL(selected);lsdPreview.hidden=false;}
+};
+window.addEventListener('pagehide',()=>{if(lsdPreviewUrl)URL.revokeObjectURL(lsdPreviewUrl);});
+lsdGo.onclick=async()=>{
+ const selected=lsdFile.files[0];if(!selected)return;
+ if(selected.size>10485760){lsdResult.textContent='Image must be 10 MB or smaller.';return;}
+ const id=++lsdGeneration;lsdGo.disabled=true;lsdResult.textContent='Screening visible symptoms…';
+ try{
+  const form=new FormData();form.append('file',selected);
+  const response=await fetch('/screen-lsd',{method:'POST',body:form});
+  const d=await response.json();if(id!==lsdGeneration)return;
+  if(!response.ok)throw Error(d.detail||'Screening failed');
+  const heading=document.createElement('h3');heading.textContent=d.result;
+  const score=document.createElement('p');score.className='muted';score.textContent='Model score: '+d.confidence+'% (not a clinical probability).';
+  lsdResult.replaceChildren(heading,score);
+ }catch(e){if(id===lsdGeneration)lsdResult.textContent=e.message;}
+ finally{if(id===lsdGeneration)lsdGo.disabled=false;}
+};
+</script>
+</body>
+</html>
