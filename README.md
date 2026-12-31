@@ -48,7 +48,7 @@ Separate EfficientNet-B0 checkpoint: `models/lsd_screening_b0.pth`. Full-image s
 The Docker build exports the same trained PyTorch weights to ONNX and serves the existing UI via `app_onnx.py`. The local PyTorch app remains available. The ONNX version implements the same two-stage detector, crop, classifier, Grad-CAM attribution and separate LSD screening endpoint. The build downloads YOLO weights from Ultralytics; no raw images are included. See Ultralytics' applicable license terms before redistributing or deploying. This remains a research prototype, not veterinary diagnosis.
 
 ### Demo tips and camera screening
-The demo profile is a guest UI only, with no sign-in or account database. The Demo Tip contains two licensed photographs:
+The demo profile is a guest UI only, with no sign-in or account database. Two licensed photographs are retained in the repository solely for reproducible smoke tests; they are not displayed in the app:
 - Gir cattle with published LSD lesions: Goswami et al., *A Review on Lumpy Skin Disease*, Acta Scientific Veterinary Sciences 4(11), 2022, Figure 3, [source](https://actascientific.com/ASVS/ASVS-04-0531.php), CC BY 4.0. Original figure retained. The full figure works for breed identification; its skin-lesion inset is recommended for LSD screening because the model missed signs on the full-body photograph in testing.
 - Jersey cow: Pymouss, *Grouville - Vache jersiaise 20181231.jpg*, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Grouville_-_Vache_jersiaise_20181231.jpg), CC BY-SA 4.0. Resized preview; no visible nodules predicted, not proof of disease-free status.
 
