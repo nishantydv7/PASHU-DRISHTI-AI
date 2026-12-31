@@ -37,7 +37,7 @@ Using the same balanced random sample of 25 original dataset photos (seed 42):
 This is a smoke test on the original dataset, which may include training examples; it is **not** a clean test set or an accuracy claim.
 
 ## Using the console
-Choose **Upload Image** and run identification to analyse the uploaded cow for breed, Grad-CAM and visible LSD signs, or choose **Live Camera** and click **Start Camera** to grant access. Camera access requires localhost or a secure browser context. The camera continuously samples preview frames for cow-priority breed or other-object detection. Tap the preview or press **Freeze & Explain** to freeze one frame for breed, Grad-CAM and LSD screening. The largest detected cow is prioritised. Resume or stop the camera when finished. Frames are not saved. The theme follows your device until you select a theme in this browser.
+Choose **Upload Image** and select up to 10 photographs (10 MB each). Run identification for a single image or Analyse all for a batch; requests run sequentially and the image chooser lets you review each breed, Grad-CAM and visible LSD result separately, or choose **Live Camera** and click **Start Camera** to grant access. Camera access requires localhost or a secure browser context. The camera continuously samples preview frames for cow-priority breed or other-object detection. Tap the preview or press **Freeze & Explain** to freeze one frame for breed, Grad-CAM and LSD screening. The largest detected cow is prioritised. Resume or stop the camera when finished. Frames are not saved. The theme follows your device until you select a theme in this browser.
 
 
 ## Lumpy Skin Symptoms Screening
